@@ -1,9 +1,5 @@
 # NOTES
-- Broke: `normalize_city` matched aliases case-sensitively ("bangalore" worked, "Bangalore" did not).
-- Broke: `min_years` took the LAST number, so "0-2 yrs" -> 2 and "1-3 years" -> 3, hiding real fresher posts. Now takes the lowest number.
-- Broke: `dedupe` was case-sensitive and compared raw cities ("pune" vs "Pune", "bangalore" vs "Bengaluru"). Now compares casefolded values with normalized cities; URL is not in the key, so utm params don't matter.
-- Found extra: `fresher_feed` deduped before filtering, so a senior post could hide a fresher post with the same company/title/city. Now it filters first, then dedupes.
-- Added `search(jobs, city, role_contains, fresher_only=True)` (city alias/case-insensitive, title substring, newest first) and Flask `GET /jobs?city=&q=` (`app.py`, optional `fresher_only=false`).
-- Also made `load()` default path independent of the working directory. Added tests in `tests/test_search.py`; existing tests untouched.
-- Threw away: a URL-based dedupe key (hid distinct posts), and a heavier framework/DB for the API.
-- Limits: not deployed from my side yet; the data has odd rows (e.g. "Senior" titles marked Fresher) which I did not filter; `q` searches title only, not company.
+- Broke: experience parsing took the last number in ranges, and city aliases/duplicate keys were case-sensitive, hiding valid fresher posts.
+- Changed: parse the lowest experience number, normalize cities and dedupe keys, filter before deduping, then added sorted `search()` and Flask `GET /jobs`.
+- Dropped: URL-based deduplication because tracking parameters made identical listings look different; I also avoided adding a database/heavier framework for this small feed.
+- Limit: the repository is public, but I could not deploy the Flask service because this environment has no authenticated hosting account or deployment CLI.
